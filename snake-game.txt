@@ -1,0 +1,114 @@
+class Program
+{
+    static void Main(string[] args)
+    {
+        Console.CursorVisible = false;
+        Board board = new Board(50, 20);
+        board.Draw();
+
+        Snake snake = new Snake(new Point(25, 10));
+        snake.Draw();
+
+        for (int i = 0; i <= 20; i++)
+        {
+            snake.Move();
+            snake.Draw();
+            Thread.Sleep(500); 
+        }
+
+        Console.ReadKey(true);
+    }
+}
+
+public readonly record struct Point(int X, int Y);
+
+class Board
+{
+    public int Width { get; }
+    public int Height { get; }
+
+    public Board (int width, int height)
+    {
+        Width = width;
+        Height = height;
+    }
+
+    public void Draw()
+    {
+        for (int x = 0; x < Width; x++)
+        {
+            Console.SetCursorPosition(x, 0);
+            Console.Write('#');
+            Console.SetCursorPosition(x, Height - 1);
+            Console.Write('#');
+        }
+        for (int y = 0; y < Height; y++)
+        {
+            Console.SetCursorPosition(0, y);
+            Console.Write('#');
+            Console.SetCursorPosition(Width - 1, y);
+            Console.Write('#');
+        }
+    }
+}
+
+enum Direction
+{
+    Up,
+    Down,
+    Left,
+    Right
+}
+
+class Snake
+{
+    private List<Point> _body;
+    private Direction _currentDirection;
+    public Point Head => _body[0];
+
+    public Snake(Point startPosition)
+    {
+        _body = new List<Point> { };
+        _currentDirection = Direction.Right;
+        for (int i = 0; i < 3; i++)
+        {
+            _body.Add(new Point(startPosition.X - i, startPosition.Y));
+        }
+    }
+
+    public void Draw()
+    {
+        Console.BackgroundColor = ConsoleColor.DarkGreen;
+        Console.SetCursorPosition(Head.X, Head.Y);
+        Console.Write(' ');
+        Console.BackgroundColor = ConsoleColor.Green;
+        foreach(var point in _body.Skip(1))
+        {
+            Console.SetCursorPosition(point.X, point.Y);
+            Console.Write(' ');
+        }
+        Console.ResetColor();
+    }
+    public Point NextHeadPosition()
+    {
+        return _currentDirection switch
+        {
+            Direction.Up => new Point(Head.X, Head.Y - 1),
+            Direction.Down => new Point(Head.X, Head.Y + 1),
+            Direction.Right => new Point(Head.X + 1, Head.Y),
+            Direction.Left => new Point(Head.X - 1, Head.Y),
+            _ => Head
+        };
+    }
+
+    public void Move()
+    {
+        Point nextHead = NextHeadPosition();
+        _body.Insert(0, nextHead);
+
+        Point tail = _body.Last();
+        Console.SetCursorPosition(tail.X, tail.Y);
+        Console.Write(' ');
+        _body.RemoveAt(_body.Count - 1);
+    }
+}
